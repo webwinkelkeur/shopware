@@ -40,7 +40,7 @@ class OrderListener {
             return;
         }
 
-        $order = $this->getOrder($event);
+        $order = $this->getOrder($this->getTransitionCriteria($event->getTransition()), $event);
         $order_event = new OrderStateMachineStateChangeEvent(
             $event->getStateEventName(),
             $order,
@@ -49,30 +49,36 @@ class OrderListener {
         if (!$this->invitationService->shouldSendInvitationForState($order_event)) {
             return;
         }
+
+        $order = $this->getOrder($this->getInvitationCriteria($order->getId()), $event);
         $this->invitationService->sendInvitation($order, $order_event);
     }
 
     /**
      * @throws OrderException
      */
-    private function getOrder(StateMachineStateChangeEvent $event): OrderEntity {
-        $transition = $event->getTransition();
+    private function getOrder(Criteria $criteria, StateMachineStateChangeEvent $event): OrderEntity {
         /** @var OrderEntity|null $order */
-        $order = $this->orderRepository->search($this->getOrderCriteria($transition), $event->getContext())->first();
+        $order = $this->orderRepository->search($criteria, $event->getContext())->first();
         if ($order === null) {
-            throw OrderException::orderNotFound($transition->getEntityId());
+            throw OrderException::orderNotFound($event->getTransition()->getEntityId());
         }
 
         return $order;
     }
 
-    private function getOrderCriteria(Transition $transition): Criteria {
+    private function getTransitionCriteria(Transition $transition): Criteria {
         if ($transition->getEntityName() === OrderDeliveryDefinition::ENTITY_NAME) {
             $order_criteria = new Criteria();
             $order_criteria->addFilter(new EqualsFilter('deliveries.id', $transition->getEntityId()));
-        } else {
-            $order_criteria = new Criteria([$transition->getEntityId()]);
+            return $order_criteria;
         }
+
+        return new Criteria([$transition->getEntityId()]);
+    }
+
+    private function getInvitationCriteria(string $order_id): Criteria {
+        $order_criteria = new Criteria([$order_id]);
         $order_criteria->addAssociation('orderCustomer.customer');
         $order_criteria->addAssociation('language.locale');
         $order_criteria->addAssociation('lineItems.product.cover');
