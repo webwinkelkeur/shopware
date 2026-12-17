@@ -13,6 +13,8 @@
 /WebwinkelKeur/src/Resources/config/routes.xml
 /WebwinkelKeur/src/Resources/config/services.xml
 /WebwinkelKeur/src/Resources/views
+/WebwinkelKeur/src/Resources/public/administration/
+/WebwinkelKeur/src/Resources/app/administration/src/component/order-status-select/
 /WebwinkelKeur/composer.json
 
 /Trus4_23/common/
@@ -21,4 +23,6 @@
 /Trus4_23/src/Resources/config/routes.xml
 /Trus4_23/src/Resources/config/services.xml
 /Trus4_23/src/Resources/views
+/Trus4_23/src/Resources/public/administration/
+/Trus4_23/src/Resources/app/administration/src/component/order-status-select/
 /Trus4_23/composer.json
