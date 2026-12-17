@@ -21,14 +21,24 @@ cp -r templates/routes.xml $TECHNICAL_NAME/src/Resources/config/routes.xml
 cp -r common $TECHNICAL_NAME
 
 admin_dir="$TECHNICAL_NAME/src/Resources/app/administration"
-public_js="$TECHNICAL_NAME/src/Resources/public/administration/js/$ADMIN_BUNDLE.js"
+public_dir="$TECHNICAL_NAME/src/Resources/public/administration"
+bundle_dir="$(tr '[:upper:]' '[:lower:]' <<< "$TECHNICAL_NAME")"
 status_select="templates/administration/order-status-select.js"
-mkdir -p "$admin_dir/src/component/order-status-select" "$(dirname "$public_js")"
+mkdir -p "$admin_dir/src/component/order-status-select" "$public_dir/js" "$public_dir/.vite"
 cp "$status_select" "$admin_dir/src/component/order-status-select/index.js"
-cp "$status_select" "$public_js"
-if [[ -f "$admin_dir/dist/$ADMIN_BUNDLE.js" ]]; then
-	cat "$admin_dir/dist/$ADMIN_BUNDLE.js" >> "$public_js"
-fi
+cp "$status_select" "$public_dir/js/$ADMIN_BUNDLE.js"
+
+# Shopware 6.7 only loads the administration scripts that are listed in this file
+cat > "$public_dir/.vite/entrypoints.json" <<JSON
+{
+    "entryPoints": {
+        "$ADMIN_BUNDLE": {
+            "css": [],
+            "js": ["/bundles/$bundle_dir/administration/js/$ADMIN_BUNDLE.js"]
+        }
+    }
+}
+JSON
 
 controller_dir="$TECHNICAL_NAME/src/Storefront/Controller"
 mkdir -p "$controller_dir" && cp templates/DashboardController.php "${controller_dir}/${SYSTEM_NAME}ApiController.php"
