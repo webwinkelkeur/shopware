@@ -1,5 +1,6 @@
 import './service/dashboardApiTestService.js';
 import './component/trus4_23/dashboard-api-test-button';
+import './component/order-status-select';
 
 
 import localeDE from './snippet/de_DE.json';

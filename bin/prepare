@@ -20,6 +20,16 @@ cp -r templates/views $TECHNICAL_NAME/src/Resources
 cp -r templates/routes.xml $TECHNICAL_NAME/src/Resources/config/routes.xml
 cp -r common $TECHNICAL_NAME
 
+admin_dir="$TECHNICAL_NAME/src/Resources/app/administration"
+public_js="$TECHNICAL_NAME/src/Resources/public/administration/js/$ADMIN_BUNDLE.js"
+status_select="templates/administration/order-status-select.js"
+mkdir -p "$admin_dir/src/component/order-status-select" "$(dirname "$public_js")"
+cp "$status_select" "$admin_dir/src/component/order-status-select/index.js"
+cp "$status_select" "$public_js"
+if [[ -f "$admin_dir/dist/$ADMIN_BUNDLE.js" ]]; then
+	cat "$admin_dir/dist/$ADMIN_BUNDLE.js" >> "$public_js"
+fi
+
 controller_dir="$TECHNICAL_NAME/src/Storefront/Controller"
 mkdir -p "$controller_dir" && cp templates/DashboardController.php "${controller_dir}/${SYSTEM_NAME}ApiController.php"
 
